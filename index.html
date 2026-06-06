@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ceb">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sud-an ni Rojean 🌸</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pink:#c0667a;
+  --pink2:#e8a0b0;
+  --pink-light:rgba(192,102,122,0.12);
+  --card:rgba(255,255,255,0.82);
+  --text:#1a1012;
+  --muted:#7a5560;
+  --radius:16px;
+  --radius-sm:10px;
+}
+html,body{min-height:100vh;font-family:'DM Sans',sans-serif;overflow-x:hidden}
+
+/* ── animated background ── */
+body{
+  background: #1a0a0e;
+  position:relative;
+}
+.bg-canvas{
+  position:fixed;inset:0;z-index:0;overflow:hidden;
+  background: radial-gradient(ellipse at 20% 50%, #3d0f1a 0%, #1a0a0e 60%),
+              radial-gradient(ellipse at 80% 20%, #2a0d15 0%, transparent 50%);
+}
+/* floating food particles */
+.food{
+  position:absolute;font-size:2rem;
+  animation: floatUp linear infinite;
+  opacity:0;
+  user-select:none;pointer-events:none;
+}
+@keyframes floatUp{
+  0%  {transform:translateY(110vh) rotate(0deg);   opacity:0}
+  10% {opacity:.55}
+  80% {opacity:.45}
+  100%{transform:translateY(-10vh) rotate(360deg); opacity:0}
+}
+/* warm bokeh blobs */
+.blob{
+  position:absolute;border-radius:50%;
+  filter:blur(60px);
+  animation:pulse 8s ease-in-out infinite alternate;
+  pointer-events:none;
+}
+@keyframes pulse{
+  from{transform:scale(1);opacity:.25}
+  to  {transform:scale(1.25);opacity:.4}
+}
+
+/* ── layout ── */
+.wrap{
+  position:relative;z-index:1;
+  min-height:100vh;
+  padding:2.5rem 1rem 4rem;
+  display:flex;flex-direction:column;align-items:center;
+}
+.container{width:100%;max-width:440px}
+
+/* ── hero ── */
+.hero{text-align:center;margin-bottom:2rem}
+.hero h1{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:clamp(26px,7vw,36px);
+  color:#fff;line-height:1.25;
+  text-shadow:0 2px 20px rgba(192,102,122,.6);
+}
+.hero h1 span{color:var(--pink2)}
+.tagline{
+  font-size:13px;color:rgba(255,255,255,.55);
+  margin-top:8px;letter-spacing:.03em;
+}
+
+/* ── cards ── */
+.meals{display:flex;flex-direction:column;gap:12px}
+.meal-card{
+  background:var(--card);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.25);
+  border-radius:var(--radius);
+  padding:15px 18px;
+  cursor:pointer;
+  transition:transform .18s,border-color .18s,box-shadow .18s;
+}
+.meal-card:hover{
+  transform:translateY(-2px);
+  border-color:rgba(192,102,122,.6);
+  box-shadow:0 8px 32px rgba(192,102,122,.2);
+}
+.meal-header{display:flex;align-items:center;justify-content:space-between}
+.meal-left{display:flex;align-items:center;gap:14px}
+.meal-icon{
+  width:44px;height:44px;border-radius:12px;
+  background:linear-gradient(135deg,rgba(192,102,122,.25),rgba(192,102,122,.1));
+  border:1px solid rgba(192,102,122,.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;
+}
+.meal-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:500}
+.meal-value{font-size:15px;font-weight:500;color:var(--text);margin-top:3px}
+.meal-value.empty{font-weight:300;font-style:italic;color:#b08090;font-size:13px}
+.edit-btn{
+  font-size:12px;color:var(--pink);
+  background:var(--pink-light);
+  border:1px solid rgba(192,102,122,.3);
+  border-radius:20px;padding:5px 13px;
+  cursor:pointer;font-family:'DM Sans',sans-serif;
+  transition:background .15s;white-space:nowrap;
+}
+.edit-btn:hover{background:rgba(192,102,122,.2)}
+
+/* divider */
+.divider{border:none;border-top:1px solid rgba(255,255,255,.1);margin:1.5rem 0 1.25rem}
+
+/* share button */
+.share-btn{
+  width:100%;
+  background:linear-gradient(135deg,#c0667a,#a84d64);
+  color:#fff;border:none;border-radius:var(--radius-sm);
+  padding:15px;font-family:'DM Sans',sans-serif;
+  font-size:15px;font-weight:500;cursor:pointer;
+  letter-spacing:.02em;
+  transition:opacity .2s,transform .15s;
+  box-shadow:0 4px 20px rgba(192,102,122,.4);
+}
+.share-btn:disabled{opacity:.3;cursor:not-allowed;box-shadow:none}
+.share-btn:not(:disabled):hover{opacity:.9;transform:translateY(-1px)}
+.share-btn:not(:disabled):active{transform:scale(.98)}
+
+/* ── modal ── */
+.modal-bg{
+  display:none;position:fixed;inset:0;
+  background:rgba(20,5,10,.55);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  z-index:100;align-items:flex-end;justify-content:center;
+}
+.modal-bg.open{display:flex}
+.modal{
+  background:#fff;border-radius:24px 24px 0 0;
+  padding:1.75rem 1.25rem 2.75rem;
+  width:100%;max-width:440px;
+  animation:slideUp .28s cubic-bezier(.22,1,.36,1);
+}
+@keyframes slideUp{
+  from{transform:translateY(50px);opacity:0}
+  to  {transform:translateY(0);opacity:1}
+}
+.modal-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--text);margin-bottom:4px}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:1rem}
+.options{display:flex;flex-direction:column;gap:8px}
+.opt-btn{
+  background:#fdf5f7;border:1px solid #f0d5dc;
+  border-radius:var(--radius-sm);padding:12px 15px;
+  font-size:14px;color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  cursor:pointer;text-align:left;transition:all .15s;
+}
+.opt-btn:hover{border-color:var(--pink);color:var(--pink);background:#fceef2}
+.opt-btn.selected{border-color:var(--pink);color:var(--pink);background:#fceef2;font-weight:500}
+.custom-row{display:flex;gap:8px;margin-top:10px}
+.custom-row input{
+  flex:1;font-family:'DM Sans',sans-serif;font-size:14px;
+  padding:11px 13px;border:1px solid #e8d0d5;border-radius:var(--radius-sm);
+  background:#fdf5f7;color:var(--text);outline:none;
+}
+.custom-row input:focus{border-color:var(--pink)}
+.custom-row button{
+  background:var(--pink);color:#fff;border:none;
+  border-radius:var(--radius-sm);padding:11px 16px;
+  font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;
+}
+.close-btn{
+  width:100%;background:#f5f0f2;border:none;
+  border-radius:var(--radius-sm);padding:13px;
+  font-family:'DM Sans',sans-serif;font-size:14px;
+  cursor:pointer;color:var(--muted);margin-top:1rem;
+}
+.close-btn:hover{background:#ecdde1}
+
+/* toast */
+.toast{
+  position:fixed;bottom:2rem;left:50%;
+  transform:translateX(-50%) translateY(80px);
+  background:#1a0a0e;color:#fff;
+  padding:13px 22px;border-radius:30px;
+  font-size:14px;white-space:nowrap;
+  transition:transform .3s cubic-bezier(.22,1,.36,1);
+  z-index:200;border:1px solid rgba(192,102,122,.4);
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* summary overlay */
+.summary-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(20,5,10,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  z-index:200;align-items:center;justify-content:center;padding:1.5rem;
+}
+.summary-overlay.open{display:flex}
+.summary-card{
+  background:#fff;border-radius:24px;
+  padding:2rem 1.5rem;width:100%;max-width:400px;
+  animation:fadeIn .3s ease;
+}
+@keyframes fadeIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.summary-card h2{font-family:'Playfair Display',serif;font-size:20px;color:var(--text);margin-bottom:6px}
+.summary-card p.sub2{font-size:13px;color:var(--muted);margin-bottom:1.25rem}
+.sum-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #f5eaec}
+.sum-item:last-child{border:none}
+.sum-icon{font-size:24px;width:40px;text-align:center}
+.sum-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.sum-food{font-size:15px;font-weight:500;color:var(--text);margin-top:2px}
+.sum-actions{display:flex;gap:8px;margin-top:1.25rem}
+.sum-copy{
+  flex:1;background:var(--pink);color:#fff;border:none;
+  border-radius:var(--radius-sm);padding:13px;
+  font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;
+}
+.sum-close{
+  flex:1;background:#f5f0f2;border:none;
+  border-radius:var(--radius-sm);padding:13px;
+  font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;color:var(--muted);
+}
+</style>
+</head>
+<body>
+
+<div class="bg-canvas" id="bg-canvas"></div>
+
+<div class="wrap">
+  <div class="container">
+    <div class="hero">
+      <h1>Hello, <span>Rojean!</span> 🌸<br><em>Unsay sud-an nato ron?</em></h1>
+      <p class="tagline">I-tap ang bawat meal para mag-set 🍽️</p>
+    </div>
+    <div class="meals" id="meal-list"></div>
+    <hr class="divider"/>
+    <button class="share-btn" id="share-btn" disabled onclick="doShare()">
+      Ipakita ang meal plan ni Rojean 🌸
+    </button>
+  </div>
+</div>
+
+<!-- meal modal -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <p class="modal-title" id="modal-title"></p>
+    <p class="modal-sub">Pili-a o i-type ang sud-an para run.</p>
+    <div class="options" id="modal-options"></div>
+    <div class="custom-row">
+      <input type="text" id="custom-input" placeholder="I-type ug lain…"/>
+      <button onclick="addCustom()">Add</button>
+    </div>
+    <button class="close-btn" onclick="closeModal()">Done ✓</button>
+  </div>
+</div>
+
+<!-- summary overlay -->
+<div class="summary-overlay" id="sum-overlay">
+  <div class="summary-card">
+    <h2>Ang atong sud-an 🌸</h2>
+    <p class="sub2">Para run nga adlaw</p>
+    <div id="sum-items"></div>
+    <div class="sum-actions">
+      <button class="sum-copy" onclick="copyPlan()">Copy text 📋</button>
+      <button class="sum-close" onclick="document.getElementById('sum-overlay').classList.remove('open')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MEALS=[
+  {id:'breakfast',label:'Breakfast',icon:'🍳',suggestions:['Sinangag ug itlog','Pandesal ug kape','Lugaw','Champorado','Tikoy','Tapsilog']},
+  {id:'lunch',    label:'Lunch',    icon:'🍚',suggestions:['Adobo','Sinigang','Lechon','Kare-kare','Tinola','Bistek Tagalog','Crispy Pata']},
+  {id:'dinner',   label:'Dinner',   icon:'🍽️',suggestions:['Paksiw','Nilaga','Pinakbet','Humba','Caldereta','Kinilaw','Lechon Baboy']},
+  {id:'dessert',  label:'Dessert',  icon:'🍮',suggestions:['Halo-halo','Leche flan','Biko','Mango float','Mais con hielo','Puto','Bibingka']},
+];
+const state={};
+let curMeal=null;
+
+/* ── background animation ── */
+const FOODS=['🍚','🍗','🥩','🍜','🥚','🫙','🍖','🥘','🧆','🫔','🍛','🥗','🫕','🍲'];
+const canvas=document.getElementById('bg-canvas');
+const blobColors=['#8b1a2e','#5c0f1c','#c0667a','#3d0f1a'];
+blobColors.forEach((c,i)=>{
+  const b=document.createElement('div');
+  b.className='blob';
+  const sz=180+i*60;
+  b.style.cssText=`width:${sz}px;height:${sz}px;background:${c};
+    left:${10+i*22}%;top:${5+i*20}%;
+    animation-delay:${i*1.8}s;animation-duration:${7+i*2}s`;
+  canvas.appendChild(b);
+});
+function spawnFood(){
+  const el=document.createElement('div');
+  el.className='food';
+  el.textContent=FOODS[Math.floor(Math.random()*FOODS.length)];
+  const sz=1.4+Math.random()*1.8;
+  const dur=9+Math.random()*10;
+  const delay=Math.random()*3;
+  el.style.cssText=`left:${Math.random()*95}%;font-size:${sz}rem;
+    animation-duration:${dur}s;animation-delay:${delay}s`;
+  canvas.appendChild(el);
+  setTimeout(()=>el.remove(),(dur+delay+1)*1000);
+}
+for(let i=0;i<14;i++) setTimeout(spawnFood,i*600);
+setInterval(spawnFood,1400);
+
+/* ── render ── */
+function render(){
+  document.getElementById('meal-list').innerHTML=MEALS.map(m=>`
+    <div class="meal-card" onclick="openModal('${m.id}')">
+      <div class="meal-header">
+        <div class="meal-left">
+          <div class="meal-icon">${m.icon}</div>
+          <div>
+            <div class="meal-label">${m.label}</div>
+            <div class="meal-value${state[m.id]?'':' empty'}">${state[m.id]||'Wala pa… i-tap para mag-set'}</div>
+          </div>
+        </div>
+        <button class="edit-btn" onclick="openModal('${m.id}');event.stopPropagation()">
+          ${state[m.id]?'Edit':'Set'}
+        </button>
+      </div>
+    </div>`).join('');
+  document.getElementById('share-btn').disabled=!MEALS.some(m=>state[m.id]);
+}
+
+function openModal(id){
+  curMeal=MEALS.find(m=>m.id===id);
+  document.getElementById('modal-title').textContent=curMeal.icon+' '+curMeal.label;
+  document.getElementById('custom-input').value='';
+  renderOpts();
+  const bg=document.getElementById('modal-bg');
+  bg.style.display='flex';
+  setTimeout(()=>bg.classList.add('open'),10);
+}
+function renderOpts(){
+  document.getElementById('modal-options').innerHTML=curMeal.suggestions.map(s=>`
+    <button class="opt-btn${state[curMeal.id]===s?' selected':''}" onclick="selectOpt('${s.replace(/'/g,"\\'")}')">
+      ${s}
+    </button>`).join('');
+}
+function selectOpt(val){
+  state[curMeal.id]=val;
+  renderOpts();render();
+  setTimeout(closeModal,280);
+}
+function addCustom(){
+  const v=document.getElementById('custom-input').value.trim();
+  if(!v)return;
+  state[curMeal.id]=v;render();closeModal();
+}
+document.getElementById('custom-input').addEventListener('keydown',e=>{if(e.key==='Enter')addCustom();});
+function closeModal(){
+  const bg=document.getElementById('modal-bg');
+  bg.classList.remove('open');
+  setTimeout(()=>bg.style.display='none',260);
+}
+document.getElementById('modal-bg').addEventListener('click',e=>{
+  if(e.target===document.getElementById('modal-bg'))closeModal();
+});
+
+function doShare(){
+  const items=MEALS.filter(m=>state[m.id]);
+  document.getElementById('sum-items').innerHTML=items.map(m=>`
+    <div class="sum-item">
+      <span class="sum-icon">${m.icon}</span>
+      <div><div class="sum-label">${m.label}</div><div class="sum-food">${state[m.id]}</div></div>
+    </div>`).join('');
+  document.getElementById('sum-overlay').classList.add('open');
+}
+
+function copyPlan(){
+  const lines=MEALS.filter(m=>state[m.id]).map(m=>`${m.icon} ${m.label}: ${state[m.id]}`);
+  const txt=`Ang atong sud-an karon, Rojean! 🌸\n\n${lines.join('\n')}`;
+  if(navigator.share){navigator.share({title:'Sud-an nato ron',text:txt});}
+  else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(()=>showToast('Gikopya! 📋 I-paste na karon 🌸'));}
+  else showToast('Copied!');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+render();
+</script>
+</body>
+</html>
